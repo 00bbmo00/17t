@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a09">
+<title>진흙에서 피어난 · 종족 & 클래스</title>
+<style>
+@font-face{font-family:"Batang G";font-weight:700;src:url(img/title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Batang G";font-weight:700;src:url(img/title-en.woff2) format("woff2");font-display:swap;unicode-range:U+0020-007E}
+:root{--bg:#0d0a09;--panel:#1a1412;--line:#4a3d2b;--gold:#c9b27c;--pale:#efe6d2;--text:#d9cfc0;--dim:#9c907f;
+--title:"Batang G","AppleMyungjo","Noto Serif KR",serif;--w:min(56vw,28svh,270px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{background:radial-gradient(120% 60svh at 50% 0,#2a1f1a 0,transparent 100%) no-repeat,var(--bg);color:var(--text);
+font:16px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;min-height:100svh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+main{max-width:600px;margin:auto;min-height:100svh}
+h1,h2,h3,.t{font-family:var(--title);font-weight:700;color:var(--pale);line-height:1.3}
+/* 카드 */
+.card{display:block;position:relative;aspect-ratio:640/945;width:100%;perspective:1100px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,.7,.3,1)}
+.up .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:5%/3.4%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 10px 26px #000a}
+.b{background:#0b0807 url(img/back.webp) center/100% 100%}
+.a{transform:rotateY(180deg);background:radial-gradient(circle at 50% 42%,#4b382d,#1c1411 72%);container-type:inline-size}
+.a:has(img){background:#000}
+.a img{position:absolute;top:2.2%;left:50%;height:95.6%;width:auto;transform:translateX(-50%)}
+.a img+b{padding-bottom:9cqw;background:linear-gradient(transparent,#000c 62%);text-shadow:0 0 6px #000,0 1px 3px #000}
+.a i{position:absolute;inset:0 0 14%;display:grid;place-items:center;font:700 56cqw/1 var(--title);color:#c9b27c40}
+.a::after{content:"";position:absolute;inset:0;background:url(img/frame.webp) center/100% 100%}
+.a b{position:absolute;inset:auto 0 0;padding:16cqw 8cqw 12cqw;text-align:center;font:700 11.5cqw/1.2 var(--title);color:var(--pale);background:linear-gradient(transparent,#0d0a09e8 55%)}
+/* 첫 화면 */
+.home{display:flex;flex-direction:column;justify-content:center;gap:5svh;padding:32px 20px 96px;text-align:center}
+.home h1{font-size:clamp(30px,9vw,42px)}
+.home p{color:var(--dim);margin-top:8px}
+.two{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:440px;margin:auto}
+.two .t{display:block;margin-top:16px;font-size:18px;text-wrap:balance}
+.home .two{margin:0 auto}
+.home .card{animation:float 4.5s ease-in-out infinite}
+.home button+button .card{animation-delay:-2.2s}
+@keyframes float{50%{transform:translateY(-8px)}}
+/* 노래 버튼 */
+.home{position:relative}
+.song{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:23px;background:var(--panel);color:var(--pale);font-size:15px;white-space:nowrap}
+.snd svg,.song svg{width:20px;height:20px;fill:var(--gold)}
+.by{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));font-size:12px;line-height:1;color:var(--dim);letter-spacing:.04em}
+.pa{display:none}.playing .pa{display:block}.playing .pl{display:none}
+/* 위쪽 줄 */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0d0a09f2}
+.ic{width:44px;height:44px;display:grid;place-items:center;font-size:26px;color:var(--gold);flex:none}
+.tabs{display:flex;flex:1;justify-content:center;gap:8px}.snd{margin-left:auto}
+.tabs button,.tabs span{padding:8px 14px;min-height:42px;color:var(--dim);border-bottom:2px solid transparent}
+.tabs .on{color:var(--pale);border-color:var(--gold)}
+.tabs button,.tabs span{white-space:nowrap}
+@media(max-width:380px){.tabs{gap:0}.tabs button,.tabs span{padding:8px}}
+@media(max-width:350px){.rnd span{display:none}.tabs{gap:0}.tabs button,.tabs span{padding:8px}}
+/* 고르기: 한 화면에 펼치기 */
+.rnd{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--gold);border-radius:4px;color:var(--pale);font-size:15px;white-space:nowrap;flex:none}
+.rnd img{width:28px;height:28px;margin:0 -2px 0 -4px}
+.spread{--c:clamp(62px,min((100vw - 48px)/4,(100svh - 118px)/5*.677),118px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:calc(100svh - 60px);padding:4px 12px 14px}
+.spread div{display:flex;gap:8px}
+.spread button{position:relative;width:var(--c);transition:transform .2s}
+.spread button:active{transform:scale(.94)}
+.spread .a b{font-size:19cqw;padding:16cqw 2cqw 13cqw;white-space:nowrap}
+.spread .a img{top:calc(3% - var(--y));left:calc(50% - var(--x)*var(--z));width:calc(100%*var(--z));height:auto;transform:none}
+.spread .a img+b{padding-bottom:13cqw;background:linear-gradient(transparent,#000d 60%)}
+.spread .f{box-shadow:0 4px 10px #0009}
+.spread .got::after{content:"";position:absolute;inset:-4px;border:2px solid var(--gold);border-radius:6px}
+@media(hover:hover){.spread button:hover{transform:translateY(-4px)}}
+/* 고른 카드 크게 보기 */
+.layer{position:fixed;inset:0;z-index:10;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);animation:fade .25s}
+.layer>.card{width:var(--w);margin:28px auto 22px}
+.layer .info{max-width:600px;margin:auto}
+@keyframes fade{from{background:#0d0a0900}}
+.layer .info,.layer .bar{animation:show .3s .32s both}
+@keyframes show{from{opacity:0}}
+.info{padding:0 20px 120px}
+.info h2{font-size:29px;text-align:center}
+.info .one{text-align:center;margin:4px auto 18px;max-width:26em;text-wrap:balance}
+.key{border:1px solid var(--line);background:var(--panel);padding:16px 18px;text-align:center;margin-bottom:20px}
+.key strong{display:block;font:700 25px/1.35 var(--title);color:var(--gold)}
+.key span{display:block;margin-top:4px;text-wrap:balance}
+.info dt,.res dt{font-weight:700;color:var(--pale)}
+.info dd,.res dd{margin:2px 0 16px}
+.res dl{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}.res dd:last-child{margin-bottom:0}
+.bar{position:fixed;inset:auto 0 0;z-index:6;background:linear-gradient(transparent,#0d0a09 26%);padding:26px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar div{display:flex;gap:10px;max-width:568px;margin:auto}
+.go{flex:1;min-height:52px;background:var(--gold);color:#1a120c;font-weight:700;font-size:17px;border-radius:4px;padding:0 12px}
+.sub{min-height:52px;border:1px solid var(--gold);background:var(--bg);color:var(--pale);border-radius:4px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.sub svg{width:26px;height:26px}
+/* 주사위: 미리 그려 둔 장면 44장 (img/dice/1~20.webp) 을 카드 위에서 굴린다 */
+.dice{position:fixed;inset:0;z-index:20;background:#0009;visibility:hidden;opacity:0;transition:.2s}
+.dice.on{visibility:visible;opacity:1}
+.dice canvas{width:100%;height:100%;display:block}
+/* 카드 한 번 더 크게 */
+.layer>.card,.see>.card,.res .card{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#070504;cursor:zoom-out;animation:fade .25s}
+.zoom .card{width:min(95vw,96svh*.677)}
+/* 결과 */
+.res{padding:8px 20px 130px;text-align:center}
+.res h1{font-size:30px;margin:22px 0 14px}
+.res .key{text-align:left;margin-bottom:12px}
+.res .key .t{font-size:18px}.res .key strong{font-size:19px;margin-top:8px}.res .key span{margin-top:0;text-wrap:wrap}
+/* 덱 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;padding:14px 18px 40px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.see{padding-top:6px}.see>.card{width:var(--w);margin:8px auto 22px}.see .info{padding-bottom:50px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="dice" id="dice" role="status" aria-live="polite"></div>
+<script>
+/* 카드 내용. 그림이 생기면 art 에 파일 이름을 적는다 (예: art:"img/elf.webp") */
+/* 펼쳐지는 순서: 네 장씩 한 줄 */
+const ORDER="인간 엘프 드로우 하프엘프 드워프 하플링 노움 페어리 오크 하프오크 골리앗 드래곤본 티플링 아시마르 담피르 제나시 시프터 타바시 체인질링 기스양키".split(" ");
+const RACE=[
+{n:"인간",e:"Human",art:"img/race/human.webp",x:56,o:"어디에나 있고, 무엇이든 될 수 있다.",k:["100년이 안 되는 인생","짧게 살기에 빨리 배우고, 빨리 이룬다."],f:[
+["생김새","키는 대개 150~180cm대. 피부색도 머리색도 체격도 저마다 다르다."],
+["가장 흔한 종족","힘은 평범해도 머리와 기술, 뭉치는 힘으로 곳곳에 도시를 세웠다. 어디에 가도 눈에 띄지 않는다."],
+["가장 유리한 신분","인간이 다스리는 항구도시 포르토 프랑코에서는 인간만 안쪽 성벽을 자유롭게 드나든다. 다른 종족은 인간이 보증해 줘야 들어간다."],
+["밤눈이 어둡다","엘프가 맨눈으로 걷는 동굴에서 혼자 횃불을 찾는다."]]},
+{n:"엘프",e:"Elf",art:"img/race/elf.webp",x:52,o:"뾰족한 귀, 우아한 몸짓, 아주 긴 삶.",k:["약 750년","100살쯤 되어야 어른 대접을 받는다. 인간 친구가 늙어 죽고, 그 손주가 늙어 죽는 것까지 본다."],f:[
+["생김새","귀가 길고 뾰족하며 몸이 가늘다. 키는 인간과 비슷하고, 남자도 수염이 나지 않는다."],
+["잠 대신 명상","하루 4시간, 눈을 반쯤 감고 앉아 있으면 충분하다. 모두 잠든 밤에 불침번을 선다."],
+["암시야","캄캄한 곳에서도 18m 앞까지 흑백으로 보인다."],
+["홀리지 않는 정신","유혹하는 마법에 잘 걸리지 않고, 마법으로 재울 수도 없다."],
+["콧대 높은 동족","엘프들이 모여 사는 네벨발트 숲에서는 순수한 혈통을 중요하게 여기고 다른 종족을 아래로 본다. 미워하기보다 아예 관심이 없다."]]},
+{n:"드로우",e:"Drow",art:"img/race/drow.webp",x:51,o:"땅속 도시에서 온 어두운 피부의 엘프.",k:["36m 앞까지 보는 눈","어둠을 보는 종족은 많지만, 드로우는 그 두 배 거리까지 본다."],f:[
+["생김새","잿빛이나 보랏빛이 도는 어두운 피부에 희거나 옅은 금빛 머리, 붉은 눈이 많다. 엘프답게 귀가 길고, 몸집은 엘프치고 조금 작다."],
+["햇빛이 괴롭다","빛 없는 땅속에서 대대로 살아온 탓이다. 한낮의 땡볕 아래에서는 눈이 부셔 겨냥이 빗나간다."],
+["여존남비 사회","여자는 귀하고 남자는 천하다고 여긴다. 가문의 주인도 높은 자리도 여자 몫이고, 남자는 아무리 뛰어나도 여자의 명령을 따라야 한다."],
+["타고난 마법","주위를 새까만 어둠으로 덮어 모습을 감춘다. 마법을 잘 쓸수록 대접받는다. 엘프처럼 약 750년을 산다."]]},
+{n:"하프엘프",e:"Half-Elf",art:"img/race/half-elf.webp",x:50,o:"인간과 엘프 사이에서 태어났다.",k:["180년 남짓","스무 살이면 어른. 인간 친구보다 오래 살고, 엘프 부모보다 먼저 떠난다."],f:[
+["생김새","귀 끝이 살짝 뾰족하고 이목구비가 곱다. 키는 인간과 비슷하고, 엘프와 달리 수염이 나기도 한다."],
+["어느 쪽도 아니다","인간은 엘프라 부르고, 엘프는 인간이라 부른다. 순수한 혈통이 아니라는 이유로 두 사회 모두에서 따돌림당한다."],
+["사람을 다루는 재주","눈치가 빠르고 말솜씨가 좋다. 처음 간 술집에서도 금세 자리를 얻는다."],
+["엘프의 피","어둠 속을 보고, 유혹하는 마법에 잘 걸리지 않는다."],
+["방울 목걸이","종족을 차별하는 항구도시 포르토 프랑코에서는 혼혈이라는 표시로 방울 목걸이를 차야 한다. 걸을 때마다 소리가 난다."]]},
+{n:"드워프",e:"Dwarf",art:"img/race/dwarf.webp",x:50,o:"작고 단단한 바위 같은 종족.",k:["키 120~150cm","인간 가슴께에 오는 키인데 몸무게는 70kg 가까이 나간다. 그만큼 다부지다."],f:[
+["생김새","어깨가 떡 벌어지고 팔다리가 굵다. 남자는 수염을 자랑으로 여겨 길게 기르고 정성껏 다듬는다."],
+["독에 강하다","남들이 쓰러질 독을 마시고도 버텨 낸다."],
+["약 350년","쉰 살이 안 됐으면 아직 애송이 취급을 받는다."],
+["돌과 쇠의 장인","돌벽을 한 번 쓸어 보고 누가, 언제쯤 쌓았는지 안다. 어둠 속도 잘 본다."],
+["남자가 많은 사회","여자보다 남자가 훨씬 많다. 힘든 일일수록 다 같이 달라붙는다."],
+["오크와 앙숙","산속 터전을 두고 오크와 오랫동안 싸워 왔다. 같은 술집에 있으면 분위기부터 험악해진다."]]},
+{n:"하플링",e:"Halfling",art:"img/race/halfling.webp",x:51.5,z:1.55,o:"작고 느긋하고, 이상할 만큼 운이 좋다.",k:["키 약 90cm","세 살배기 인간 아이만 하다. 의자에 앉으면 발이 바닥에 닿지 않는다."],f:[
+["생김새","발그레한 뺨에 갈색 곱슬머리가 많다. 몸무게는 18kg쯤. 밝은색의 편한 옷을 좋아한다."],
+["타고난 행운","발을 헛디뎌도 건초 더미 위로 떨어진다."],
+["겁이 없다","용 앞에서도 남들보다 오래 버티고 선다."],
+["순박한 마을 사람","마을을 이루어 이웃끼리 오순도순 산다. 귀가 밝고 나무를 잘 타며, 보기보다 맷집이 좋다."],
+["숨기의 명수","덩치 큰 동료 뒤에 서는 것만으로 모습을 감춘다. 약 150년을 산다."]]},
+{n:"노움",e:"Gnome",art:"img/race/gnome.webp",x:50.5,o:"호기심으로 움직이는 작은 발명가.",k:["키 90~120cm","인간 어른의 허리쯤 온다. 높은 선반의 물건은 늘 부탁해야 한다."],f:[
+["생김새","눈이 크고 귀가 뾰족하다. 머리카락은 사방으로 뻗쳐 있고, 속마음이 얼굴에 그대로 드러난다."],
+["못 말리는 호기심","태엽 쥐, 불붙이는 상자, 노래하는 오르골. 궁금하면 만들어 본다."],
+["숲, 바위, 땅속","숲 노움은 숨어 살며 동물과 말하고, 바위 노움은 태엽 장치를 만든다. 땅속의 딥 노움은 피부가 회색이다."],
+["속임수를 꿰뚫는다","정신을 흔드는 마법에 유난히 잘 버틴다."],
+["350~500년","인간이 다섯 번은 태어나고 죽을 시간을 산다. 어둠 속도 잘 본다."]]},
+{n:"오크",e:"Orc",art:"img/race/orc.webp",x:50,o:"힘으로 말하고 힘으로 인정받는다.",k:["솟아오른 엄니","아래턱에서 굵은 엄니가 솟아 있고, 귀가 뾰족하며, 피부에는 회색이나 녹색이 돈다. 키는 180cm, 몸무게는 100kg을 넘는다."],f:[
+["빨리 크고 빨리 진다","열두 살이면 어른, 길어야 쉰 살까지 산다."],
+["힘이 곧 서열","무리를 지어 약탈하며 산다. 오크들이 모여 사는 짐승의 늪에서는 어느 종족인지보다 누가 더 센지가 먼저다."],
+["거침없는 돌진","적이 보이면 순식간에 거리를 좁힌다. 어둠 속에서도 잘 본다."],
+["엘프, 드워프와는 적","엘프와는 서로의 신끼리 싸운 옛날부터 원수이고, 드워프와는 산을 두고 싸워 왔다. 마주치면 말보다 무기가 먼저 나간다."]]},
+{n:"하프오크",e:"Half-Orc",art:"img/race/half-orc.webp",x:51,o:"오크와 인간 사이에서 태어나 오크의 힘을 물려받았다.",k:["쓰러져도 한 번은 일어난다","죽을 만큼 다쳐도 하루에 한 번, 이를 악물고 버텨 선다."],f:[
+["생김새","인간보다 크고 다부지다. 작은 엄니가 있고, 피부에는 회색이나 녹색이 돌기도 한다."],
+["환영받지 못한 출생","대부분 오크와의 원치 않는 임신으로 태어난다. 그래서 낳자마자 버려지는 일이 많고, 자라서도 어느 종족에게서나 천대받는다."],
+["묵직한 한 방","제대로 들어간 도끼질은 갑옷째 쪼갠다."],
+["열네 살이면 어른","일흔다섯 살을 넘기는 일이 드물다. 어둠 속에서도 잘 본다."],
+["방울 목걸이","종족을 차별하는 항구도시 포르토 프랑코에서는 혼혈이라는 표시로 방울 목걸이를 차야 한다. 걸을 때마다 소리가 난다."]]},
+{n:"드래곤본",e:"Dragonborn",art:"img/race/dragonborn.webp",x:48.5,o:"용의 피를 이어받아 머리도 비늘도 용을 닮은 희귀한 종족.",k:["용의 숨결","숨을 크게 들이켰다 뿜으면 앞에 늘어선 적이 한꺼번에 휩쓸린다."],f:[
+["생김새","온몸이 비늘로 덮였고 머리카락이 없다. 주둥이가 뭉툭하고 손발에는 굵은 발톱이 있다. 꼬리와 날개는 대개 없다."],
+["비늘 색이 곧 힘","붉은 비늘은 불, 흰 비늘은 냉기, 푸른 비늘은 번개를 뿜고 그 힘에 잘 견딘다."],
+["희귀 종족","수가 아주 적어 평생 한 번도 못 본 사람이 많다. 키가 180cm를 훌쩍 넘고 110kg쯤 나가는 거구라, 어디서든 시선이 몰린다."],
+["목숨보다 명예","한 번 한 약속은 손해를 보더라도 지킨다. 열다섯에 어른이 되어 여든쯤까지 산다."]]},
+{n:"티플링",e:"Tiefling",art:"img/race/tiefling.webp",x:50.5,o:"먼 조상에게 악마의 피가 섞였다.",k:["뿔과 꼬리","모자로 뿔을 가려도 꼬리가 말썽이다. 드물게 둘 다 없이 태어나기도 한다."],f:[
+["생김새","피부는 인간 같은 색부터 붉은색, 푸른색, 보라색까지 다양하다. 송곳니가 뾰족하고, 눈은 흰자 없이 한 가지 색인 경우가 많다."],
+["불에 강하다","남들이 물러서는 불길 속에서 절반만 다친다."],
+["악마의 자손이라는 미움","먼 조상이 악마와 아이를 낳았고, 그 피가 대대로 이어져 뿔과 꼬리로 나타났다. 본인은 아무 짓도 안 했는데 악마의 자손이라며 욕을 먹고, 인간에게 특히 배척당한다."],
+["지옥의 마법","자기를 때린 상대를 곧바로 불길로 되갚는다. 어둠 속도 잘 보고, 인간보다 조금 오래 산다."]]},
+{n:"페어리",e:"Fairy",art:"img/race/fairy.webp",x:43,y:11,o:"날개 달린 작은 요정.",k:["처음부터 하늘을 난다","계단 대신 창문으로 드나들고, 싸울 때는 칼이 닿지 않는 높이에 뜬다."],f:[
+["요정 세계에서 왔다","인간 세상과 맞닿은 요정들의 세계, 페이와일드가 고향이다. 그래서 마법을 타고난다."],
+["생김새","작은 엘프의 등에 곤충 날개를 단 모습. 피부색이나 날개 모양은 저마다 다르다."],
+["아이만 한 몸","키는 60~120cm쯤. 손바닥만 한 요정은 아니다."],
+["요정 마법","숨은 적을 반짝이는 빛으로 드러내거나, 물건을 크게 키우고 작게 줄인다."],
+["무거운 건 질색","철갑옷을 입으면 날 수 없다. 수명은 약 100년."]]},
+{n:"기스양키",e:"Githyanki",art:"img/race/githyanki.webp",x:50,o:"다른 세계에서 건너온 타고난 전사.",k:["생각으로 물건을 움직인다","손을 대지 않고 탁자 위 열쇠를 끌어오고, 눈 깜짝할 사이 몇 걸음 앞으로 옮겨 간다."],f:[
+["노예였던 과거","머리가 문어처럼 생긴 괴물 마인드 플레이어에게 정신을 지배당하며 대대로 부려지다, 반란을 일으켜 풀려났다. 생각으로 물건을 움직이는 힘도 그때 생겼다. 남에게 굽히는 걸 못 참는다."],
+["태어날 때부터 군인","자기들을 부리던 괴물과 지금도 전쟁 중이라, 걸음마 다음에 검을 배운다. 부탁도 명령처럼 말한다."],
+["낯선 생김새","누렇거나 누르스름한 녹색 피부에 납작한 코, 뾰족한 귀. 인간보다 키가 크고 말랐다. 수명은 약 100년."]]},
+{n:"아시마르",e:"Aasimar",art:"img/race/aasimar.webp",x:50,o:"천사의 피를 이어받은 사람.",k:["손을 대면 상처가 아문다","하루에 한 번, 다친 동료를 손길만으로 낫게 한다."],f:[
+["태생","먼 조상이 천사이거나, 태어날 때 하늘의 힘을 받았다. 악마의 피가 섞인 티플링과는 정반대다."],
+["생김새","얼핏 보면 인간인데 눈에 띄게 곱다. 눈이나 머리카락이 은은하게 빛나고, 피부에 금빛이나 은빛이 돌기도 한다."],
+["빛의 날개","힘을 끌어내면 잠깐 동안 등에서 빛나는 날개가 돋는다."],
+["무거운 기대","꿈에 천사가 나타나 갈 길을 일러 준다. 따를지 거스를지는 자기 몫이다."],
+["최대 160년","인간의 두 배 가까이 산다. 어둠 속도 잘 본다."]]},
+{n:"골리앗",e:"Goliath",art:"img/race/goliath.webp",x:51,o:"눈 덮인 산에서 내려온 잿빛 돌거인.",k:["돌이 박힌 회색 몸","회색 피부에 짙은 얼룩이 있고, 머리와 어깨와 팔에 동전만 한 돌기가 돌처럼 솟아 있다. 키는 210~240cm."],f:[
+["몸에 적힌 운명","타고난 얼룩무늬에 자기 운명이 적혀 있다고 믿는다. 그래서 문신을 하지 않는다."],
+["구름 위의 고향","인간이 살기 힘든 높은 산꼭대기에서 부족끼리 옮겨 다니며 산다. 눈보라에도, 옅은 공기에도 끄떡없다."],
+["거인의 피","먼 조상이 거인이라고 전해진다. 130~150kg쯤 나가고, 남들이 둘이서 드는 짐을 혼자 짊어진다. 남자는 머리카락이 없다."],
+["바위 같은 맷집","날아온 일격을 몸으로 받아 내고 덜 다친다."],
+["공정한 승부","험한 산에서는 저마다 제 몫을 해야 살아남는다. 그래서 사냥도 내기도 점수를 매기고, 속임수로 이기는 건 진 것보다 부끄럽다. 수명은 100년이 조금 안 된다."]]},
+{n:"담피르",e:"Dhampir",art:"img/race/dhampir.webp",x:49.5,o:"뱀파이어의 피가 섞인 채 살아 있는 사람.",k:["물어서 힘을 얻는다","송곳니로 피를 빨면 상처가 아물거나 다음 행동에 힘이 붙는다."],f:[
+["태생","뱀파이어 아버지와 인간 어머니 사이에서 태어나거나, 어머니가 임신 중에 뱀파이어에게 물려 태어난다. 드물게 뱀파이어에게 물리고도 살아남은 사람이 변하기도 한다."],
+["뱀파이어와 다른 점","뱀파이어는 죽었다가 되살아난 시체라 늙지 않고, 햇빛을 받으면 타 버린다. 담피르는 살아 있는 사람이라 나이를 먹고, 낮에도 멀쩡히 돌아다닌다."],
+["생김새","겉보기엔 거의 사람이지만 송곳니가 뾰족하고, 대개 안색이 창백하다. 보통 인간보다 오래 산다."],
+["벽과 천장을 걷는다","거미처럼 천장에 매달려 아래를 내려다본다. 어둠 속도 잘 본다."],
+["숨을 쉬지 않아도 된다","물속에 몇 시간이고 숨어 있을 수 있다."],
+["끝없는 굶주림","뱀파이어만큼 심하지는 않아도 피가 당긴다. 사람들 틈에서 늘 갈증을 참는다."]]},
+{n:"제나시",e:"Genasi",art:"img/race/genasi.webp",x:50,o:"정령의 힘을 타고난 사람.",k:["불·물·바람·땅","넷 중 하나를 타고난다. 어느 쪽인지에 따라 생김새도 힘도 달라진다."],f:[
+["태생","조상 중에 지니 같은 정령이 있다. 불, 물, 바람, 땅의 힘을 지닌 정령의 피가 섞여 그 힘이 몸에 드러난다."],
+["생김새","몸은 인간과 닮았지만 색이 다르다. 불은 붉거나 잿빛, 물은 푸르거나 초록빛, 바람은 하늘빛이고, 땅은 피부에 금이 간 듯한 무늬가 있다."],
+["불과 물","불은 머리카락이 불꽃처럼 일렁이고, 물은 물속에서 숨을 쉰다."],
+["바람과 땅","바람은 숨을 얼마든지 참고, 땅은 울퉁불퉁한 바위밭을 평지처럼 걷는다."],
+["최대 120년","인간보다 조금 오래 살고, 어둠 속도 잘 본다. 감정이 격해지면 타고난 원소가 겉으로 드러나기도 한다."]]},
+{n:"체인질링",e:"Changeling",art:"img/race/changeling.webp",x:51,o:"누구든 될 수 있는, 얼굴 없는 종족.",k:["몇 초 만에 다른 사람","얼굴, 목소리, 머리 색, 키까지 바꾼다. 방금 나간 손님의 얼굴로 돌아와 태연히 말을 건다."],f:[
+["태생","모습을 바꾸는 괴물 도플갱어와 먼 친척이다. 괴물은 아니고, 사람들 틈에 섞여 사는 종족이다."],
+["겉모습만 바뀐다","옷과 기억은 따라오지 않는다. 가족이 옛일을 물으면 들통난다."],
+["본래 얼굴","창백한 잿빛 피부에 옅은 은빛 머리, 눈동자 없는 하얀 눈. 코와 입이 작아 표정이 잘 읽히지 않는다. 웬만해선 남에게 보이지 않는다."],
+["믿음을 얻기 어렵다","정체가 알려지면 그동안의 얼굴도 이름도 가짜였다는 뜻이 된다. 그 뒤로는 무슨 말을 해도 의심받는다. 수명은 인간과 비슷하다."]]},
+{n:"시프터",e:"Shifter",art:"img/race/shifter.webp",x:51,o:"짐승의 피가 섞인 반수인.",k:["1분 동안 짐승의 힘","위급해지면 송곳니와 발톱이 돋고 털이 곤두선다. 짐승으로 완전히 변하는 건 아니다."],f:[
+["태생","먼 조상이 늑대인간처럼 짐승으로 변하는 수인이다. 인간의 피가 섞이며 힘이 옅어져 완전히 변하지는 못한다. 그래도 늑대인간으로 오해받아 두려움을 산다."],
+["평소엔 사람에 가깝다","짙은 눈썹, 큰 눈, 뾰족한 귀, 조금 긴 송곳니가 눈에 띄고, 몸 곳곳에 짐승 같은 털이 난다. 늑대, 곰, 호랑이 등 닮은 짐승은 저마다 다르다."],
+["예민한 감각","남들이 못 듣는 발소리에 먼저 고개를 든다. 어둠 속도 잘 본다."],
+["빨리 어른이 된다","열 살이면 젊은 어른이고, 일흔 살을 넘기는 일이 드물다."]]},
+{n:"타바시",e:"Tabaxi",art:"img/race/tabaxi.webp",x:47.5,o:"얼굴까지 고양이인 떠돌이.",k:["발톱으로 벽을 탄다","사다리 없이 지붕 위로 올라가 골목을 내려다본다. 고양이처럼 밤눈도 밝다."],f:[
+["순간 가속","마음먹으면 평소의 두 배로 달린다. 대신 그다음엔 잠깐 멈춰 숨을 골라야 한다."],
+["고양이의 호기심","고향은 먼 밀림이고, 유난히 호기심이 강한 이들이 그곳을 떠나 세상을 떠돈다. 신기한 유물이나 옛이야기에 꽂히면 며칠이고 쫓아다닌다."],
+["고양이 귀 인간이 아니다","온몸이 점무늬나 줄무늬 털로 덮였고, 꼬리가 길고, 눈동자는 세로로 가늘다. 키는 180~210cm로 크고 날씬하다. 수명은 인간과 비슷하다."]]}];
+const CLASS=[
+{n:"파이터",e:"Fighter",art:"img/class/fighter.webp",x:55,z:1.15,o:"어떤 무기든 손에 쥐면 제 몫을 하는 싸움의 달인.",k:["모든 무기, 모든 갑옷","검이 부러지면 떨어진 창을 주워 그대로 싸운다."],f:[
+["한 박자 더","남들이 한 번 휘두를 때 몰아쳐서 두 번 휘두른다."],
+["숨 고르기","싸우는 도중에 스스로 기운을 되찾는다."],
+["이런 인물","용병, 기사, 경비대장, 뒷골목 주먹"]]},
+{n:"바바리안",e:"Barbarian",art:"img/class/barbarian.webp",x:45,z:1.15,o:"분노를 힘으로 바꾸는 야성의 전사.",k:["분노","화가 나면 칼에 베여도 절반만 다치고, 더 세게 때린다."],f:[
+["갑옷이 필요 없다","맨몸으로 화살이 쏟아지는 곳에 뛰어든다."],
+["머리보다 몸","함정을 살피기보다 문째 부수고 들어간다. 분노한 동안엔 마법을 쓸 수 없다."],
+["이런 인물","부족의 전사, 투기장의 챔피언, 참는 데 지친 사람"]]},
+{n:"팔라딘",e:"Paladin",art:"img/class/paladin.webp",x:52,z:1.15,o:"맹세에서 힘을 얻는 성스러운 기사.",k:["맹세","지키겠다고 다짐한 것이 곧 힘이다. 맹세를 어기면 그 힘도 흔들린다."],f:[
+["빛의 일격","칼이 닿는 순간 신성한 빛이 터져 되살아난 시체와 악마를 태운다."],
+["치유의 손","손을 얹어 상처를 아물게 하고 병을 고친다."],
+["이런 인물","약자를 지키는 기사, 복수를 맹세한 사람, 맹세를 저버린 기사"]]},
+{n:"레인저",e:"Ranger",art:"img/class/ranger.webp",x:46,z:1.15,o:"흔적을 읽고 쫓는 야생의 사냥꾼.",k:["추적","부러진 가지 하나로 누가, 언제, 어느 쪽으로 갔는지 안다."],f:[
+["활과 쌍검","멀리서는 활로, 가까이서는 두 자루 칼로 싸운다."],
+["자연의 마법","덩굴로 발을 묶고 약초로 상처를 돌본다."],
+["이런 인물","사냥꾼, 숲의 길잡이, 현상금 사냥꾼"]]},
+{n:"로그",e:"Rogue",art:"img/class/rogue.webp",x:46,z:1.15,o:"그림자에서 움직이는 도둑이자 암살자.",k:["기습","상대가 눈치채지 못했거나 동료에게 정신이 팔렸을 때, 급소를 찌르는 한 칼이 제일 아프다."],f:[
+["못 여는 문이 없다","잠긴 금고도, 귀족의 주머니도 손끝으로 연다."],
+["빠져나가는 솜씨","치고 나서 상대가 돌아볼 땐 이미 없다."],
+["이런 인물","도둑, 암살자, 첩자, 사기꾼"]]},
+{n:"몽크",e:"Monk",art:"img/class/monk.webp",x:48,z:1.15,o:"몸을 무기로 갈고닦은 수행자.",k:["맨손","칼 대신 주먹과 발로 싸운다. 한 호흡에 여러 번 때린다."],f:[
+["화살을 잡는다","날아오는 화살을 맨손으로 낚아챈다."],
+["바람 같은 몸놀림","무거운 갑옷 없이 누구보다 빨리 움직이고, 나중엔 벽을 타고 물 위를 달린다."],
+["이런 인물","수도승, 무술가, 말없는 호위"]]},
+{n:"위저드",e:"Wizard",art:"img/class/wizard.webp",x:52,z:1.15,o:"공부로 마법을 익힌 학자.",k:["공부","마법을 책에 적어 익힌다. 마법책을 잃으면 새 주문을 준비할 수 없다."],f:[
+["가장 많은 주문","불덩이, 투명해지기, 순간 이동. 상황에 맞는 답을 찾아 꺼낸다."],
+["몸은 약하다","갑옷을 입지 않아 한 대만 맞아도 휘청인다. 동료 뒤에 서야 한다."],
+["이런 인물","마법 학자, 궁정 마법사, 죽은 자를 부리는 네크로맨서"]]},
+{n:"소서러",e:"Sorcerer",art:"img/class/sorcerer.webp",x:50,z:1.15,o:"마법을 타고난 사람.",k:["재능","배운 적이 없는데 된다. 용의 피나 이상한 사건이 몸에 마법을 새겼다."],f:[
+["마법을 주무른다","한 사람에게 거는 마법을 두 사람에게 걸거나, 소리도 손짓도 없이 주문을 쓴다."],
+["아는 주문은 적다","위저드가 백 가지를 안다면, 소서러는 몇 가지를 제 몸처럼 쓴다."],
+["이런 인물","힘을 숨기고 산 사람, 감정이 격해지면 사고를 치는 사람"]]},
+{n:"워록",e:"Warlock",art:"img/class/warlock.webp",x:53,z:1.15,o:"강한 존재와 거래해 힘을 빌린 사람.",k:["계약","악마, 요정 군주, 이름 모를 존재에게서 힘을 받는다. 공짜는 아니다."],f:[
+["섬뜩한 파동","손끝에서 나가는 마력 광선을 지치지 않고 쏜다."],
+["주인이 있다","한밤중에 머릿속으로 부탁이 들려온다. 거절하면 어떻게 될까?"],
+["이런 인물","벼랑 끝에서 손을 잡은 사람, 금지된 힘을 탐낸 사람"]]},
+{n:"클레릭",e:"Cleric",art:"img/class/cleric.webp",x:46,z:1.15,o:"신의 힘을 대신 쓰는 사제.",k:["기도","믿는 신에게 기도해 기적을 얻는다. 죽어 가는 동료도 일으켜 세운다."],f:[
+["신마다 힘이 다르다","전쟁의 신을 섬기면 싸움에, 생명의 신을 섬기면 치유에 뛰어나다."],
+["언데드의 천적","성스러운 상징을 들어 올리면 해골과 좀비가 달아난다."],
+["이런 인물","사제, 떠돌이 치유사, 신을 의심하기 시작한 신자"]]},
+{n:"드루이드",e:"Druid",art:"img/class/druid.webp",x:56,z:1.15,o:"자연과 하나가 된 숲의 마법사.",k:["동물로 변신","쥐가 되어 문틈으로 들어가고, 곰이 되어 앞을 막아선다."],f:[
+["자연을 부른다","땅에서 덩굴을 일으키고 하늘에서 번개를 떨군다."],
+["문명과 거리를 둔다","도시의 돌바닥보다 숲의 흙이 편하다. 쇠 갑옷을 꺼린다."],
+["이런 인물","숲지기, 약초꾼, 동물과 자란 사람"]]},
+{n:"바드",e:"Bard",art:"img/class/bard.webp",x:45,z:1.15,o:"노래와 말로 마법을 부리는 예술가.",k:["노래가 곧 마법","연주로 동료의 용기를 북돋고, 조롱 한마디로 적을 휘청이게 한다."],f:[
+["말로 푸는 싸움","칼을 뽑기 전에 상대를 설득하거나 속이거나 꾀어낸다."],
+["뭐든 조금씩 한다","자물쇠도 따고 상처도 고치고 옛 전설도 안다."],
+["이런 인물","음유시인, 배우, 소문을 모으는 사람"]]},
+{n:"아티피서",e:"Artificer",art:"img/class/artificer.webp",x:45,z:1.15,o:"도구에 마법을 불어넣는 발명가.",k:["발명","평범한 칼에 마법을 새기고, 스스로 움직이는 장치를 만든다."],f:[
+["주문도 도구로","연금술 병을 던지면 불길이, 태엽을 감으면 방패막이 솟는다."],
+["동료의 장비 담당","동료의 검에 마법을 걸어 더 날카롭게, 갑옷에 걸어 더 단단하게 만든다."],
+["이런 인물","발명가, 연금술사, 총기 장인"]]}];
+RACE.sort((a,b)=>ORDER.indexOf(a.n)-ORDER.indexOf(b.n));
+const SET={race:RACE,class:CLASS},KO={race:"종족",class:"클래스"};
+const app=document.getElementById("app"),dice=document.getElementById("dice");
+const pick={race:null,class:null};let busy=false;
+/* 새로고침해도 고른 카드가 남게 적어 둔다 */
+try{Object.assign(pick,JSON.parse(sessionStorage.getItem("pick")))}catch{}
+const keepPick=()=>{try{sessionStorage.setItem("pick",JSON.stringify(pick))}catch{}};
+const face=c=>`<span class="f b"></span><span class="f a">${c?(c.art?`<img src="${c.art}" alt="" style="--x:${c.x||50}%;--z:${c.z||1.75};--y:${c.y||0}%">`:`<i>${c.e[0]}</i>`)+`<b>${c.n}</b>`:""}</span>`;
+const card=(c,up)=>`<span class="card${up?" up":""}"><span class="in">${face(c)}</span></span>`;
+const info=c=>`<h2>${c.n}</h2><p class="one">${c.o}</p><div class="key"><strong>${c.k[0]}</strong><span>${c.k[1]}</span></div><dl>${c.f.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl>`;
+const ro=w=>{const j=(w.charCodeAt(w.length-1)-44032)%28;return w+(j&&j!==8?"으로":"로")};
+const go=h=>{location.hash=h};
+const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const back=h=>`<button class="ic" data-go="${h}" aria-label="뒤로">‹</button>`;
+
+/* 노래: 들어올 때는 조용하고, 버튼을 눌러야 나온다 */
+const song=new Audio();song.preload="none";song.loop=true;song.src="img/song.m4a";
+const icon=`<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`;
+const snd=()=>`<button class="ic snd" data-song aria-label="노래 재생 또는 멈추기">${icon}</button>`;
+["play","pause"].forEach(e=>song.addEventListener(e,()=>document.body.classList.toggle("playing",!song.paused)));
+app.addEventListener("click",e=>{if(e.target.closest("[data-song]"))song.paused?song.play().catch(()=>{}):song.pause()});
+function home(){
+  app.innerHTML=`<section class="home" style="min-height:100svh"><div><h1>진흙에서 피어난</h1><p>당신은 누구로 피어날까?</p></div>
+  <div class="two"><button data-h="race">${card(null)}<span class="t">종족 & 클래스 선택</span></button><button data-h="deck/race">${card(null)}<span class="t">전체 덱</span></button></div><button class="song" data-song>${icon}<span class="pl">노래 재생</span><span class="pa">노래 멈추기</span></button><small class="by">created by 편식장인</small></section>`;
+  $$("[data-h]").forEach(b=>b.onclick=()=>{if(busy)return;busy=true;b.querySelector(".card").classList.add("up");
+    setTimeout(()=>{busy=false;go(b.dataset.h)},reduce?0:560)});
+}
+function choose(kind){
+  const list=SET[kind],rows=kind==="race"?[4,4,4,4,4]:[3,2,3,2,3];let n=0;
+  app.innerHTML=`<header>${back(kind==="race"?"":"race")}<div class="tabs"><span class="${kind==="race"?"on":""}">1 종족</span><span class="${kind==="class"?"on":""}">2 클래스</span></div><button class="rnd" id="rnd" aria-label="랜덤"><img src="img/dice/icon.webp" alt=""><span>랜덤</span></button>${snd()}</header>
+  <section class="spread" data-kind="${kind}">${rows.map(r=>`<div>${list.slice(n,n+=r).map(c=>{const i=list.indexOf(c);return `<button data-go="${kind}/${i}" class="${pick[kind]===i?"got":""}" aria-label="${c.n}">${card(c)}</button>`}).join("")}</div>`).join("")}</section>`;
+  $$(".spread .card").forEach((x,i)=>setTimeout(()=>x.classList.add("up"),reduce?0:180+i*45));
+  let r,v;
+  const load=()=>{r=Math.floor(Math.random()*list.length);v=new Image();v.src=`img/dice/${r+1}.webp`};
+  load();
+  $("#rnd").onclick=()=>{if(busy)return;busy=true;
+    const n=r,w=v,end=()=>{if(busy&&$(`[data-kind="${kind}"]`)){go(kind+"/"+n);setTimeout(load,300)}};
+    if(reduce)return end();
+    dice.className="dice on";
+    Promise.race([w.decode(),new Promise((_,no)=>setTimeout(no,5000))]).then(()=>roll(w,()=>setTimeout(end,650)),end)};
+}
+/* 장면마다 [주사위 x, y, 그림자 x, y, 크기]. 화면 너비 960 기준, 가운데가 0 */
+const WAY=[[-405,-910,-358,-858,1.02],[-376,-823,-331,-773,1.02],[-348,-736,-310,-693,1.01],[-324,-660,-289,-620,1.01],[-313,-612,-262,-557,1.03],[-301,-564,-241,-498,1.04],[-290,-516,-225,-446,1.04],[-279,-469,-215,-399,1.04],[-268,-421,-210,-357,1.04],[-257,-373,-211,-322,1.02],[-244,-327,-205,-283,1.01],[-229,-283,-195,-243,1.01],[-215,-238,-182,-200,1.01],[-201,-194,-171,-159,1.0],[-192,-158,-157,-118,1.01],[-180,-127,-142,-83,1.01],[-166,-98,-126,-53,1.01],[-151,-69,-112,-25,1.01],[-134,-41,-98,0,1.01],[-116,-13,-86,23,1.0],[-94,9,-61,48,1.01],[-72,31,-39,69,1.01],[-56,47,-22,87,1.01],[-45,58,-9,98,1.01],[-38,63,-1,105,1.01],[-32,64,5,107,1.01],[-29,63,9,106,1.01],[-27,60,10,102,1.01],[-26,54,10,95,1.01],[-26,44,8,84,1.01],[-28,33,3,69,1.01],[-30,21,1,58,1.01],[-28,15,2,51,1.0],[-22,11,8,46,1.0],[-12,10,15,42,1.0],[0,8,27,40,1.0],[8,7,36,39,1.0],[11,8,39,41,1.0],[12,8,40,41,1.0],[11,8,38,41,1.0],[8,6,35,38,1.0],[3,3,29,35,1.0],[-1,0,26,32,1.0]];
+function roll(sheet,done){
+  const c=document.createElement("canvas"),x=c.getContext("2d"),d=Math.min(devicePixelRatio||1,2.5),W=innerWidth,H=innerHeight;
+  c.width=W*d;c.height=H*d;dice.replaceChildren(c);
+  const k=Math.min(W*1.08,H*.8,600)/960*d,q=sheet.naturalWidth/7;let t0,last=-1;
+  const draw=t=>{t0??=t;const i=Math.min(WAY.length-1,Math.floor((t-t0)/33.4));
+    if(i!==last){last=i;const [a,b,e,f,g]=WAY[i];
+      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,c.width/2,c.height/2);
+      x.fillStyle="#0009";x.beginPath();x.arc(e,f,252,0,7);x.fill();
+      x.drawImage(sheet,i%7*q,Math.floor(i/7)*q,q,q,a-320*g,b-320*g,640*g,640*g)}
+    i<WAY.length-1?requestAnimationFrame(draw):done()};
+  requestAnimationFrame(draw);
+}
+/* 크게 보기에서 카드를 한 번 더 누르면 화면 가득 */
+function zoom(from,c){
+  if(document.querySelector(".zoom"))return;
+  const z=document.createElement("div"),was=document.documentElement.style.overflow;
+  z.className="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-label",c.n+" 카드 크게 보기");z.tabIndex=-1;z.innerHTML=card(c,true);
+  document.body.append(z);document.documentElement.style.overflow="hidden";z.focus();
+  const big=z.querySelector(".card"),a=from.getBoundingClientRect(),b=big.getBoundingClientRect(),im=z.querySelector(".a img");
+  if(im){const h=new Image();h.onload=()=>im.src=h.src;h.src=c.art.replace("img/race/","img/race/big/").replace("img/class/","img/class/big/")}
+  if(!reduce)big.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.7,.3,1)"});
+  history.pushState({zoom:1},"");
+  z.onclick=()=>history.back();z.onkeydown=e=>{if(e.key==="Escape")history.back()};
+  addEventListener("popstate",()=>{z.remove();document.documentElement.style.overflow=was;from.focus({focusVisible:false})},{once:true});
+}
+const zoomable=(x,c)=>{x.tabIndex=0;x.setAttribute("role","button");x.setAttribute("aria-label",c.n+" 카드 크게 보기");x.onclick=()=>zoom(x,c);x.onkeydown=e=>{if(e.key==="Enter")zoom(x,c)}};
+function shut(){$(".layer")?.remove();document.documentElement.style.overflow=""}
+function open(kind,i){
+  const c=SET[kind][i];if(!c)return go(kind);shut();
+  const from=$(`.spread [data-go="${kind}/${i}"]`),l=document.createElement("section");
+  l.className="layer";l.setAttribute("role","dialog");l.setAttribute("aria-label",c.n);
+  l.innerHTML=`${card(c)}<div class="info">${info(c)}</div><div class="bar"><div><button class="sub">닫기</button><button class="go">${ro(c.n)} 정하기</button></div></div>`;
+  app.append(l);document.documentElement.style.overflow="hidden";
+  const big=l.querySelector(".card"),a=from.getBoundingClientRect(),b=big.getBoundingClientRect();
+  if(!reduce)big.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{transform:"none"}],{duration:480,easing:"cubic-bezier(.2,.7,.3,1)"});
+  setTimeout(()=>big.classList.add("up"),reduce?0:120);
+  zoomable(big,c);
+  l.querySelector(".sub").onclick=()=>prev===kind?history.back():go(kind);
+  l.querySelector(".go").onclick=()=>{pick[kind]=i;keepPick();go(kind==="race"?"class":pick.race==null?"race":`result/${pick.race}/${i}`)};
+}
+function result(a,b){
+  if(!RACE[a]||!CLASS[b])return location.replace("#race");
+  pick.race=+a;pick.class=+b;keepPick();
+  const r=RACE[pick.race],c=CLASS[pick.class];
+  app.innerHTML=`<header>${back("class")}${snd()}</header><section class="res"><div class="two">${card(r)}${card(c)}</div><h1>${r.n} ${c.n}</h1>
+  ${[r,c].map(x=>`<div class="key"><div class="t">${x.n}</div>${x.o}<strong>${x.k[0]}</strong><span>${x.k[1]}</span><dl>${x.f.map(y=>`<dt>${y[0]}</dt><dd>${y[1]}</dd>`).join("")}</dl></div>`).join("")}</section>
+  <div class="bar"><div><button class="sub" data-go="race">다시 고르기</button><button class="go">복사하기</button></div></div>`;
+  $$(".card").forEach((x,i)=>{setTimeout(()=>x.classList.add("up"),reduce?0:300+i*350);zoomable(x,[r,c][i])});
+  $(".go").onclick=async e=>{const t=`종족: ${r.n}｜클래스: ${c.n}`;let ok=true;
+    try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+    e.target.textContent=ok?"복사했어요":"복사하지 못했어요";setTimeout(()=>e.target.textContent="복사하기",1800)};
+}
+function deck(kind){
+  app.innerHTML=`<header>${back("")}<div class="tabs">${["race","class"].map(k=>`<button class="${k===kind?"on":""}" data-go="deck/${k}">${KO[k]} ${SET[k].length}</button>`).join("")}</div>${snd()}</header>
+  <section class="grid">${SET[kind].map((c,i)=>`<button data-go="deck/${kind}/${i}" aria-label="${c.n}">${card(c)}</button>`).join("")}</section>`;
+  $$(".card").forEach((x,i)=>setTimeout(()=>x.classList.add("up"),reduce?0:150+Math.min(i,8)*90));
+}
+function see(kind,i){
+  const c=SET[kind][i];if(!c)return go("deck/"+kind);
+  app.innerHTML=`<header>${back("deck/"+kind)}${snd()}</header><section class="see">${card(c)}<div class="info">${info(c)}</div></section>`;
+  zoomable($(".card"),c);
+  setTimeout(()=>$(".card")?.classList.add("up"),reduce?0:200);
+}
+const keep={};let last="",prev="";
+function route(){
+  const h=location.hash.slice(1),[a,b,c]=h.split("/");
+  keep[last]=scrollY;prev=last;last=h;dice.className="dice";busy=false;
+  if(a==="race"||a==="class"){
+    if(!$(`[data-kind="${a}"]`)){shut();choose(a);scrollTo(0,0)}
+    return b===undefined?shut():open(a,+b);
+  }
+  shut();
+  if(a==="result")result(b,c);
+  else if(a==="deck"&&SET[b])c!==undefined?see(b,+c):deck(b);else home();
+  scrollTo(0,a==="deck"&&c===undefined&&prev.startsWith(h+"/")?keep[h]||0:0);
+}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>

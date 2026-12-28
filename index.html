@@ -115,7 +115,7 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;p
 /* 덱 */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;padding:14px 18px 40px}
 @media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
-.see{padding-top:6px}.see>.card{width:var(--w);margin:8px auto 22px}.see .info{padding-bottom:50px}
+.see{padding-top:6px}.see>.card{width:var(--w);margin:8px auto 22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 .go:disabled{opacity:.45}
 </style>
@@ -293,6 +293,41 @@ const CLASS=[
 ["동료의 장비 담당","동료의 검에 마법을 걸어 더 날카롭게, 갑옷에 걸어 더 단단하게 만든다."],
 ["이런 인물","발명가, 연금술사, 총기 장인"]]}];
 RACE.sort((a,b)=>ORDER.indexOf(a.n)-ORDER.indexOf(b.n));
+/* 복사하기를 누르면 나가는 유저노트용 요약 */
+const NOTE={
+"인간":"-외모·체격다양/150~180cm\n-수명100년미만/빨리배움\n-지성·기술·단합/최다인구\n-포르토프랑코 안쪽성벽 자유출입(타종족은 인간보증必)\n-암시야❌",
+"엘프":"-길고뾰족한귀/마른몸/인간키/수염無\n-수명750년/100세성인\n-잠대신명상4h\n-암시야18m/매혹저항/수면마법면역\n-네벨발트숲 동족=순혈주의·타종족무관심",
+"드로우":"-잿빛·보랏빛피부/백발·옅은금발/赤眼/긴귀/엘프보다조금작음\n-수명750년\n-암시야36m/햇빛약함(명중↓)\n-어둠마법은신/마법우대\n-지하도시출신/여존남비",
+"하프엘프":"-인간+엘프혼혈/살짝뾰족귀/고운얼굴/인간키/수염可\n-수명180년/20세성인\n-암시야/매혹저항\n-눈치·화술좋음\n-인간·엘프양쪽서따돌림\n-포르토프랑코:혼혈표식 방울목걸이의무",
+"드워프":"-120~150cm/70kg/넓은어깨/굵은팔다리/男긴수염\n-수명350년/50세미만=애송이\n-암시야/독저항\n-돌·쇠장인\n-남초·협력사회/오크와앙숙",
+"하플링":"-90cm/18kg/발그레한뺨/갈색곱슬\n-수명150년\n-행운/겁없음/은신/귀밝음/나무타기/맷집\n-순박한마을생활",
+"노움":"-90~120cm/큰눈/뾰족귀/뻗친머리/속마음얼굴에티남\n-수명350~500년\n-암시야/정신마법저항\n-호기심·발명\n-택1:숲(은둔·동물대화)/바위(태엽장치)/딥(지하·회색피부)",
+"페어리":"-60~120cm/작은엘프외모+곤충날개/피부색다양\n-수명100년\n-비행(철갑옷시❌)\n-요정마법:숨은적 빛표시/물건확대·축소\n-페이와일드(요정계)출신",
+"오크":"-180cm↑/100kg↑/아래턱엄니/뾰족귀/회·녹색피부\n-수명50년/12세성인\n-암시야/힘셈/순간돌진\n-무리·약탈/힘=서열\n-엘프·드워프와적대",
+"하프오크":"-오크+인간혼혈/인간보다큼/작은엄니/회·녹빛피부\n-수명75년/14세성인\n-암시야/강한일격/치명상 1일1회버팀\n-대개 원치않는임신→버려짐·천대\n-포르토프랑코:혼혈표식 방울목걸이의무",
+"골리앗":"-210~240cm/130~150kg/회색피부+짙은얼룩/돌같은돌기/男대머리\n-수명100년미만\n-괴력/맷집/추위·고산적응\n-고산유목부족/거인혈통\n-얼룩=운명→문신❌/공정승부중시",
+"드래곤본":"-180cm↑/110kg/용머리/전신비늘/굵은발톱/머리카락無/꼬리·날개 대개無\n-수명80년/15세성인\n-브레스&저항=비늘색(赤불/白냉기/靑번개)\n-희귀종족/명예·약속중시",
+"티플링":"-악마혈통/뿔·꼬리(드물게無)/송곳니/흰자없는단색눈/피부색다양\n-수명 인간보다조금김\n-암시야/불저항/맞으면불길반격\n-악마자손이라배척당함(특히인간)",
+"아시마르":"-천사혈통/고운인간외모/은은히빛나는눈·머리/금·은빛피부\n-수명160년\n-암시야/치유의손(1일1회)/잠시빛날개\n-꿈에천사가갈길지시",
+"담피르":"-뱀파이어피섞임/인간외모/송곳니/창백\n-살아있음(노화⭕/햇빛OK)/인간보다장수\n-흡혈→회복·강화/늘피갈증\n-암시야/벽·천장보행/무호흡OK",
+"제나시":"-정령혈통/인간체형/수명120년/암시야\n-원소택1:\n불=붉은·잿빛피부,불꽃머리\n물=푸른·초록피부,수중호흡\n바람=하늘빛피부,무한숨참기\n땅=금간피부,험지보행\n-격한감정→원소발현",
+"시프터":"-수인의먼후손/인간외모+짙은눈썹·큰눈·뾰족귀·송곳니·부분털\n-닮은짐승택1(늑대·곰·호랑이등)\n-수명70년/10세성인\n-암시야/감각예민\n-위기→1분간 송곳니·발톱·털↑(완전변신❌)\n-늑대인간오해받음",
+"타바시":"-고양이머리/전신점·줄무늬털/긴꼬리/세로동공/180~210cm/날씬\n-수명=인간급\n-밤눈/발톱벽타기/순간2배속(직후휴식)\n-먼밀림출신방랑/호기심(유물·옛이야기)",
+"체인질링":"-본모습:잿빛피부/은발/눈동자없는흰눈/작은코·입/남에게숨김\n-수명=인간급\n-얼굴·목소리·머리색·키변신(옷·기억❌)\n-도플갱어먼친척/사람틈에섞여삶\n-정체발각→불신",
+"기스양키":"-큰키/마름/누런·황록피부/납작코/뾰족귀\n-수명100년\n-염동력/단거리순간이동\n-마인드플레이어노예→반란·해방/지금도전쟁中\n-타고난군인/명령조/굽히기싫어함",
+"파이터":"-모든무기·갑옷숙련\n-연속공격/전투中자가회복",
+"바바리안":"-분노→피해절반·공격↑(분노中마법❌)\n-맨몸전투/머리보다몸",
+"팔라딘":"-맹세=힘/어기면흔들림\n-신성일격(언데드·악마태움)/손으로상처·병치유",
+"레인저":"-흔적추적\n-활·쌍검/덩굴속박·약초치유",
+"로그":"-기습·급소공격\n-자물쇠따기·소매치기/치고빠지기",
+"몽크":"-맨손격투·연타\n-화살맨손잡기/고속이동/숙련시 벽·물위달리기",
+"위저드":"-공부로익힌마법/마법책必(분실시 새주문준비❌)\n-주문다양(불덩이·투명화·순간이동)\n-갑옷❌/몸약함",
+"소서러":"-타고난마법(용의피·이상한사건)/배운적無\n-주문변형:대상2명/무음·무동작\n-아는주문적지만능숙",
+"워록":"-강한존재(악마·요정군주등)와계약→힘빌림/대가有\n-마력광선연발\n-계약주가머릿속으로부탁",
+"클레릭":"-신에게기도→기적·치유\n-신마다특기다름(전쟁=전투/생명=치유)\n-성물로언데드퇴치",
+"드루이드":"-동물변신(쥐·곰등)\n-자연마법(덩굴·번개)\n-숲선호/쇠갑옷기피",
+"바드":"-연주→아군강화/조롱→적약화\n-설득·속임수·유혹\n-다재다능(자물쇠·치유·옛전설)",
+"아티피서":"-발명/무기·갑옷마법부여/자동장치\n-연금술병(불길)/태엽방패"};
 const SET={race:RACE,class:CLASS},KO={race:"종족",class:"클래스"};
 const app=document.getElementById("app"),dice=document.getElementById("dice");
 const pick={race:null,class:null};let busy=false;
@@ -376,6 +411,12 @@ function open(kind,i){
   l.querySelector(".sub").onclick=()=>prev===kind?history.back():go(kind);
   l.querySelector(".go").onclick=()=>{pick[kind]=i;keepPick();go(kind==="race"?"class":pick.race==null?"race":`result/${pick.race}/${i}`)};
 }
+/* 유저노트용 요약 복사 */
+async function copy(btn,list){
+  const t=list.map(x=>`# ${x.n}\n${NOTE[x.n]}`).join("\n\n");let ok=true;
+  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+  btn.textContent=ok?"복사했어요":"복사하지 못했어요";setTimeout(()=>btn.textContent="복사하기",1800);
+}
 function result(a,b){
   if(!RACE[a]||!CLASS[b])return location.replace("#race");
   pick.race=+a;pick.class=+b;keepPick();
@@ -383,17 +424,15 @@ function result(a,b){
   app.innerHTML=`<header>${back("class")}${snd()}</header><section class="res"><div class="two">${card(r)}${card(c)}</div><h1>${r.n} ${c.n}</h1>
   ${[r,c].map(x=>`<div class="key"><div class="t">${x.n}</div>${x.o}<strong>${x.k[0]}</strong><span>${x.k[1]}</span><dl>${x.f.map(y=>`<dt>${y[0]}</dt><dd>${y[1]}</dd>`).join("")}</dl></div>`).join("")}</section>
   <div class="bar"><div class="three"><button class="sub" data-go="race">다시 고르기</button><button class="sub" id="save">이미지 저장</button><button class="go">복사하기</button></div></div>`;
-  $("#save").onclick=()=>snap(r,c);
+  $("#save").onclick=()=>snap([r,c]);
   $$(".card").forEach((x,i)=>{setTimeout(()=>x.classList.add("up"),reduce?0:300+i*350);zoomable(x,[r,c][i])});
-  $(".go").onclick=async e=>{const t=`종족: ${r.n}｜클래스: ${c.n}`;let ok=true;
-    try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
-    e.target.textContent=ok?"복사했어요":"복사하지 못했어요";setTimeout(()=>e.target.textContent="복사하기",1800)};
+  $(".go").onclick=e=>copy(e.target,[r,c]);
 }
-/* 결과를 그림 한 장으로 그린다. how: card 카드만 / key 대표 능력까지 / all 설명 전부 */
+/* 카드 한 장(전체 덱) 또는 두 장(결과)을 그림 한 장으로 그린다. how: card 카드만 / key 대표 능력까지 / all 설명 전부 */
 const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
-async function paint(r,c,how){
+async function paint(list,how){
   const T='"Batang G","AppleMyungjo","Noto Serif KR",serif',B=getComputedStyle(document.body).fontFamily,W=1080,CW=470,CH=CW*945/640;
-  const [frame,a,b]=await Promise.all([load("img/frame.webp"),load(r.art),load(c.art),document.fonts.load('700 40px "Batang G"',"진흙").catch(()=>{}),document.fonts.load('700 40px "Batang G"',"A1").catch(()=>{})]);
+  const [frame,art]=await Promise.all([load("img/frame.webp"),Promise.all(list.map(v=>load(v.art))),document.fonts.load('700 40px "Batang G"',"진흙").catch(()=>{}),document.fonts.load('700 40px "Batang G"',"A1").catch(()=>{})]);
   const cv=document.createElement("canvas"),x=cv.getContext("2d");
   /* 띄어쓰기에서만 줄을 바꾼다 */
   const lines=(t,font,w)=>{x.font=font;const out=[];let now="";for(const q of t.split(" ")){const n=now?now+" "+q:q;if(now&&x.measureText(n).width>w){out.push(now);now=q}else now=n}out.push(now);return out};
@@ -401,7 +440,7 @@ async function paint(r,c,how){
   const text=(t,font,color,lh)=>{for(const q of lines(t,font,IN)){const at=y+lh/2;todo.push(()=>{x.font=font;x.fillStyle=color;x.textAlign="left";x.fillText(q,L+PAD,at)});y+=lh}};
   const top=122,name=top+CH+72;
   y=name+66;
-  if(how!=="card")for(const v of [r,c]){
+  if(how!=="card")for(const v of list){
     const y0=y;y+=36;
     text(v.n,"700 44px "+T,"#efe6d2",60);text(v.o,"36px "+B,"#d9cfc0",56);y+=12;
     text(v.k[0],"700 46px "+T,"#c9b27c",64);text(v.k[1],"36px "+B,"#d9cfc0",56);
@@ -415,7 +454,8 @@ async function paint(r,c,how){
   x.textBaseline="middle";x.fillStyle="#0d0a09";x.fillRect(0,0,W,cv.height);
   const g=x.createRadialGradient(W/2,0,0,W/2,0,1000);g.addColorStop(0,"#2a1f1a");g.addColorStop(1,"#2a1f1a00");x.fillStyle=g;x.fillRect(0,0,W,1000);
   x.textAlign="center";x.fillStyle="#c9b27c";x.font="700 38px "+T;x.fillText("진흙에서 피어난",W/2,66);
-  [[a,r.n,L],[b,c.n,W-L-CW]].forEach(([im,n,px])=>{
+  list.forEach(({n},i)=>{
+    const im=art[i],px=list[1]?i?W-L-CW:L:(W-CW)/2;
     const u=CW/100;x.save();x.beginPath();
     const rx=CW*.05,ry=CH*.034,R=px+CW,D=top+CH;
     x.moveTo(px+rx,top);x.lineTo(R-rx,top);x.ellipse(R-rx,top+ry,rx,ry,0,-Math.PI/2,0);x.lineTo(R,D-ry);x.ellipse(R-rx,D-ry,rx,ry,0,0,Math.PI/2);x.lineTo(px+rx,D);x.ellipse(px+rx,D-ry,rx,ry,0,Math.PI/2,Math.PI);x.lineTo(px,top+ry);x.ellipse(px+rx,top+ry,rx,ry,0,Math.PI,Math.PI*1.5);
@@ -424,19 +464,20 @@ async function paint(r,c,how){
     const gh=38.8*u,k=x.createLinearGradient(0,D-gh,0,D);k.addColorStop(0,"#0000");k.addColorStop(.62,"#000c");k.addColorStop(1,"#000c");x.fillStyle=k;x.fillRect(px,D-gh,CW,gh);
     x.font=`700 ${11.5*u}px `+T;x.fillStyle="#efe6d2";x.shadowColor="#000";x.shadowBlur=14;x.fillText(n,px+CW/2,D-15.9*u);x.shadowBlur=0;
     x.drawImage(frame,px,top,CW,CH);x.restore()});
-  x.textAlign="center";x.fillStyle="#efe6d2";x.font="700 66px "+T;x.fillText(`${r.n} ${c.n}`,W/2,name);
+  x.textAlign="center";x.fillStyle="#efe6d2";x.font="700 66px "+T;x.fillText(list.map(v=>v.n).join(" "),W/2,name);
   todo.forEach(f=>f());
   return cv.toDataURL("image/jpeg",.92);
 }
-function snap(r,c){
+function snap(list){
+  const title=list.map(v=>v.n).join(" ");
   if(document.querySelector(".snap"))return;
   const z=document.createElement("div"),was=document.documentElement.style.overflow,from=document.activeElement,made={};let how="";
   z.className="snap";z.setAttribute("role","dialog");z.setAttribute("aria-label","이미지 저장");z.tabIndex=-1;
   z.innerHTML=`<div class="tabs">${[["card","카드만"],["key","대표 능력까지"],["all","설명 전부"]].map(q=>`<button data-how="${q[0]}">${q[1]}</button>`).join("")}</div><div class="see1" aria-live="polite"></div><p class="tip">그림을 꾹 눌러서 저장해도 돼요</p><div class="bar"><div><button class="sub">닫기</button><button class="go">저장하기</button></div></div>`;
-  const box=z.querySelector(".see1"),save=z.querySelector(".go"),file=`${r.n} ${c.n}.jpg`;
+  const box=z.querySelector(".see1"),save=z.querySelector(".go"),file=`${title}.jpg`;
   const show=async k=>{how=k;save.disabled=true;z.querySelectorAll("[data-how]").forEach(q=>{const on=q.dataset.how===k;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)});
     if(!made[k])box.innerHTML='<p class="msg">그리는 중이에요</p>';
-    try{made[k]=made[k]||await paint(r,c,k);if(how!==k)return;const i=new Image();i.alt=`${r.n} ${c.n} 결과 그림`;i.src=made[k];box.replaceChildren(i);box.scrollTop=0;save.disabled=false}
+    try{made[k]=made[k]||await paint(list,k);if(how!==k)return;const i=new Image();i.alt=`${title} 그림`;i.src=made[k];box.replaceChildren(i);box.scrollTop=0;save.disabled=false}
     catch{if(how===k)box.innerHTML=`<p class="msg">${location.protocol==="file:"?"인터넷 주소로 들어왔을 때만 저장할 수 있어요":"그림을 만들지 못했어요. 다시 눌러 주세요"}</p>`}};
   z.querySelectorAll("[data-how]").forEach(q=>q.onclick=()=>show(q.dataset.how));
   save.onclick=async()=>{const u=made[how];if(!u)return;
@@ -459,7 +500,9 @@ function deck(kind){
 }
 function see(kind,i){
   const c=SET[kind][i];if(!c)return go("deck/"+kind);
-  app.innerHTML=`<header>${back("deck/"+kind)}${snd()}</header><section class="see">${card(c)}<div class="info">${info(c)}</div></section>`;
+  app.innerHTML=`<header>${back("deck/"+kind)}${snd()}</header><section class="see">${card(c)}<div class="info">${info(c)}</div></section>
+  <div class="bar"><div><button class="sub" id="save">이미지 저장</button><button class="go">복사하기</button></div></div>`;
+  $("#save").onclick=()=>snap([c]);$(".go").onclick=e=>copy(e.target,[c]);
   zoomable($(".card"),c);
   setTimeout(()=>$(".card")?.classList.add("up"),reduce?0:200);
 }

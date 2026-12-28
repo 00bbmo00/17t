@@ -103,11 +103,21 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;p
 .res h1{font-size:30px;margin:22px 0 14px}
 .res .key{text-align:left;margin-bottom:12px}
 .res .key .t{font-size:18px}.res .key strong{font-size:19px;margin-top:8px}.res .key span{margin-top:0;text-wrap:wrap}
+.bar .three{gap:8px}.three .sub,.three .go{font-size:15px;padding:0 10px}.three .go{padding:0 4px}
+/* 결과를 그림으로 저장 */
+.snap{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#070504;animation:fade .25s}
+.snap .tabs{flex:none;padding:10px 8px 6px;gap:4px}
+.snap .see1{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 12px;text-align:center}
+.snap img{display:block;width:100%;max-width:420px;margin:0 auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.snap .msg{padding:30vh 0 0;color:var(--dim)}
+.snap .tip{flex:none;padding:8px 16px 0;text-align:center;font-size:14px;color:var(--dim)}
+.snap .bar{position:static;background:none;padding-top:10px;flex:none}.snap .bar div{width:100%}
 /* 덱 */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;padding:14px 18px 40px}
 @media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .see{padding-top:6px}.see>.card{width:var(--w);margin:8px auto 22px}.see .info{padding-bottom:50px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+.go:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -372,11 +382,75 @@ function result(a,b){
   const r=RACE[pick.race],c=CLASS[pick.class];
   app.innerHTML=`<header>${back("class")}${snd()}</header><section class="res"><div class="two">${card(r)}${card(c)}</div><h1>${r.n} ${c.n}</h1>
   ${[r,c].map(x=>`<div class="key"><div class="t">${x.n}</div>${x.o}<strong>${x.k[0]}</strong><span>${x.k[1]}</span><dl>${x.f.map(y=>`<dt>${y[0]}</dt><dd>${y[1]}</dd>`).join("")}</dl></div>`).join("")}</section>
-  <div class="bar"><div><button class="sub" data-go="race">다시 고르기</button><button class="go">복사하기</button></div></div>`;
+  <div class="bar"><div class="three"><button class="sub" data-go="race">다시 고르기</button><button class="sub" id="save">이미지 저장</button><button class="go">복사하기</button></div></div>`;
+  $("#save").onclick=()=>snap(r,c);
   $$(".card").forEach((x,i)=>{setTimeout(()=>x.classList.add("up"),reduce?0:300+i*350);zoomable(x,[r,c][i])});
   $(".go").onclick=async e=>{const t=`종족: ${r.n}｜클래스: ${c.n}`;let ok=true;
     try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
     e.target.textContent=ok?"복사했어요":"복사하지 못했어요";setTimeout(()=>e.target.textContent="복사하기",1800)};
+}
+/* 결과를 그림 한 장으로 그린다. how: card 카드만 / key 대표 능력까지 / all 설명 전부 */
+const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function paint(r,c,how){
+  const T='"Batang G","AppleMyungjo","Noto Serif KR",serif',B=getComputedStyle(document.body).fontFamily,W=1080,CW=470,CH=CW*945/640;
+  const [frame,a,b]=await Promise.all([load("img/frame.webp"),load(r.art),load(c.art),document.fonts.load('700 40px "Batang G"',"진흙").catch(()=>{}),document.fonts.load('700 40px "Batang G"',"A1").catch(()=>{})]);
+  const cv=document.createElement("canvas"),x=cv.getContext("2d");
+  /* 띄어쓰기에서만 줄을 바꾼다 */
+  const lines=(t,font,w)=>{x.font=font;const out=[];let now="";for(const q of t.split(" ")){const n=now?now+" "+q:q;if(now&&x.measureText(n).width>w){out.push(now);now=q}else now=n}out.push(now);return out};
+  const L=50,PAD=44,IN=W-2*(L+PAD),todo=[];let y=0;
+  const text=(t,font,color,lh)=>{for(const q of lines(t,font,IN)){const at=y+lh/2;todo.push(()=>{x.font=font;x.fillStyle=color;x.textAlign="left";x.fillText(q,L+PAD,at)});y+=lh}};
+  const top=122,name=top+CH+72;
+  y=name+66;
+  if(how!=="card")for(const v of [r,c]){
+    const y0=y;y+=36;
+    text(v.n,"700 44px "+T,"#efe6d2",60);text(v.o,"36px "+B,"#d9cfc0",56);y+=12;
+    text(v.k[0],"700 46px "+T,"#c9b27c",64);text(v.k[1],"36px "+B,"#d9cfc0",56);
+    if(how==="all"){
+      y+=30;const at=y;todo.push(()=>{x.fillStyle="#4a3d2b";x.fillRect(L+PAD,at,IN,2)});y+=32;
+      v.f.forEach((q,i)=>{if(i)y+=26;text(q[0],"700 36px "+B,"#efe6d2",56);text(q[1],"36px "+B,"#d9cfc0",56)})}
+    y+=36;const h=y-y0;
+    todo.unshift(()=>{x.fillStyle="#1a1412";x.fillRect(L,y0,W-2*L,h);x.strokeStyle="#4a3d2b";x.lineWidth=2;x.strokeRect(L+1,y0+1,W-2*L-2,h-2)});
+    y+=28}
+  cv.width=W;cv.height=Math.round(y+(how==="card"?4:22));
+  x.textBaseline="middle";x.fillStyle="#0d0a09";x.fillRect(0,0,W,cv.height);
+  const g=x.createRadialGradient(W/2,0,0,W/2,0,1000);g.addColorStop(0,"#2a1f1a");g.addColorStop(1,"#2a1f1a00");x.fillStyle=g;x.fillRect(0,0,W,1000);
+  x.textAlign="center";x.fillStyle="#c9b27c";x.font="700 38px "+T;x.fillText("진흙에서 피어난",W/2,66);
+  [[a,r.n,L],[b,c.n,W-L-CW]].forEach(([im,n,px])=>{
+    const u=CW/100;x.save();x.beginPath();
+    const rx=CW*.05,ry=CH*.034,R=px+CW,D=top+CH;
+    x.moveTo(px+rx,top);x.lineTo(R-rx,top);x.ellipse(R-rx,top+ry,rx,ry,0,-Math.PI/2,0);x.lineTo(R,D-ry);x.ellipse(R-rx,D-ry,rx,ry,0,0,Math.PI/2);x.lineTo(px+rx,D);x.ellipse(px+rx,D-ry,rx,ry,0,Math.PI/2,Math.PI);x.lineTo(px,top+ry);x.ellipse(px+rx,top+ry,rx,ry,0,Math.PI,Math.PI*1.5);
+    x.clip();x.fillStyle="#000";x.fillRect(px,top,CW,CH);
+    const h=CH*.956,w=h*im.naturalWidth/im.naturalHeight;x.drawImage(im,px+(CW-w)/2,top+CH*.022,w,h);
+    const gh=38.8*u,k=x.createLinearGradient(0,D-gh,0,D);k.addColorStop(0,"#0000");k.addColorStop(.62,"#000c");k.addColorStop(1,"#000c");x.fillStyle=k;x.fillRect(px,D-gh,CW,gh);
+    x.font=`700 ${11.5*u}px `+T;x.fillStyle="#efe6d2";x.shadowColor="#000";x.shadowBlur=14;x.fillText(n,px+CW/2,D-15.9*u);x.shadowBlur=0;
+    x.drawImage(frame,px,top,CW,CH);x.restore()});
+  x.textAlign="center";x.fillStyle="#efe6d2";x.font="700 66px "+T;x.fillText(`${r.n} ${c.n}`,W/2,name);
+  todo.forEach(f=>f());
+  return cv.toDataURL("image/jpeg",.92);
+}
+function snap(r,c){
+  if(document.querySelector(".snap"))return;
+  const z=document.createElement("div"),was=document.documentElement.style.overflow,from=document.activeElement,made={};let how="";
+  z.className="snap";z.setAttribute("role","dialog");z.setAttribute("aria-label","이미지 저장");z.tabIndex=-1;
+  z.innerHTML=`<div class="tabs">${[["card","카드만"],["key","대표 능력까지"],["all","설명 전부"]].map(q=>`<button data-how="${q[0]}">${q[1]}</button>`).join("")}</div><div class="see1" aria-live="polite"></div><p class="tip">그림을 꾹 눌러서 저장해도 돼요</p><div class="bar"><div><button class="sub">닫기</button><button class="go">저장하기</button></div></div>`;
+  const box=z.querySelector(".see1"),save=z.querySelector(".go"),file=`${r.n} ${c.n}.jpg`;
+  const show=async k=>{how=k;save.disabled=true;z.querySelectorAll("[data-how]").forEach(q=>{const on=q.dataset.how===k;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)});
+    if(!made[k])box.innerHTML='<p class="msg">그리는 중이에요</p>';
+    try{made[k]=made[k]||await paint(r,c,k);if(how!==k)return;const i=new Image();i.alt=`${r.n} ${c.n} 결과 그림`;i.src=made[k];box.replaceChildren(i);box.scrollTop=0;save.disabled=false}
+    catch{if(how===k)box.innerHTML=`<p class="msg">${location.protocol==="file:"?"인터넷 주소로 들어왔을 때만 저장할 수 있어요":"그림을 만들지 못했어요. 다시 눌러 주세요"}</p>`}};
+  z.querySelectorAll("[data-how]").forEach(q=>q.onclick=()=>show(q.dataset.how));
+  save.onclick=async()=>{const u=made[how];if(!u)return;
+    /* 아이폰은 공유 창의 「이미지 저장」을 눌러야 사진첩에 들어간다 */
+    if(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){
+      const d=atob(u.split(",")[1]),f=new File([Uint8Array.from(d,q=>q.charCodeAt(0))],file,{type:"image/jpeg"});
+      if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}}
+    const a=document.createElement("a");a.href=u;a.download=file;document.body.append(a);a.click();a.remove();
+    save.textContent="저장했어요";setTimeout(()=>save.textContent="저장하기",1800)};
+  document.body.append(z);document.documentElement.style.overflow="hidden";z.focus();
+  history.pushState({snap:1},"");
+  z.querySelector(".sub").onclick=()=>history.back();z.onkeydown=e=>{if(e.key==="Escape")history.back()};
+  addEventListener("popstate",()=>{z.remove();document.documentElement.style.overflow=was;from?.focus({focusVisible:false})},{once:true});
+  show("key");
 }
 function deck(kind){
   app.innerHTML=`<header>${back("")}<div class="tabs">${["race","class"].map(k=>`<button class="${k===kind?"on":""}" data-go="deck/${k}">${KO[k]} ${SET[k].length}</button>`).join("")}</div>${snd()}</header>
